@@ -1,7 +1,7 @@
-.PHONY: clean run
+\.PHONY: clean run
 
-SF=$(wildcard *.c)
-objs=${SF:.c=.o}
+OBJ=$(wildcard *.c)
+objs=${OBJ:.c=.o}
 
 run: $(objs)
 	gcc -o run $(objs)
