@@ -1,4 +1,4 @@
-\.PHONY: clean run
+.PHONY: clean run
 
 OBJ=$(wildcard *.c)
 objs=${OBJ:.c=.o}
