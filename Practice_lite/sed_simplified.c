@@ -6,17 +6,12 @@
 
 int main(int argc, char *argv[])
 {
-	// проверка на правильность написания названия файла
-	char right_name[] = "input.txt";
-	for (int i = 0; i < (sizeof(right_name) / sizeof(right_name[0])); i++)
+	// Проверка на правильность написания формата (txt)
+	if (argv[1][-5] != '.' && argv[1][-4] != 't' && argv[1][-3] != 'x' && argv[1][-2] != 't')
 	{
-		if (right_name[i] != argv[1][i])
-		{
-			printf("Неправильно написано название файла\n");
-			return 1;
-		}
+		perror("Неправильный формат файла\n");
+		return 1;
 	}
-
 	// вызов одной из функций
 	replace_f(argc, argv);
 	delete_string_f(argc, argv);
@@ -30,7 +25,7 @@ int main(int argc, char *argv[])
 	}
 
 	// проверка открытия файла
-	FILE *f = fopen("input.txt", "r");
+	FILE *f = fopen(argv[2], "r");
 	if (f == false)
 	{
 		perror("Ошибка открытия файла\n");
