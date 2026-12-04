@@ -6,8 +6,9 @@
 
 int main(int argc, char *argv[])
 {
-	// Проверка на правильность написания формата (txt)
-	if (argv[1][-5] != '.' && argv[1][-4] != 't' && argv[1][-3] != 'x' && argv[1][-2] != 't')
+	// проверка на правильность написания формата (txt)
+	int len = strlen(argv[1]);
+	if (len < 4 || strcmp(argv[1] + len - 4, ".txt") != 0)
 	{
 		perror("Неправильный формат файла\n");
 		return 1;
@@ -25,19 +26,19 @@ int main(int argc, char *argv[])
 	}
 
 	// проверка открытия файла
-	FILE *f = fopen(argv[2], "r");
+	FILE *f = fopen(argv[1], "r");
 	if (f == false)
 	{
 		perror("Ошибка открытия файла\n");
 		return 1;
 	}
-	int ch;
 
 	// вывод текста файла после выполнения команды (чтобы был виден результат)
-	while ((ch = fgetc(f)) != EOF)
-	{
-		fputc(ch, stdout);
-	}
+	// int ch;
+	//while ((ch = fgetc(f)) != EOF)
+	//{
+	//	fputc(ch, stdout);
+	//}
 
 	return 0;
 }

@@ -91,7 +91,7 @@ void delete_string_f(int argc, char *argv[])
 	if (strcmp(argv[2], "-d") == 0)
 	{
 		// открытие и проверка на правильность открытия файла
-		FILE *f = fopen("input.txt", "r");
+		FILE *f = fopen(argv[1], "r");
 		if (f == false)
 		{
 			perror("Ошибка открытия файла\n");
@@ -105,7 +105,7 @@ void delete_string_f(int argc, char *argv[])
 			return;
 		}
 		// создание временного файла
-    		FILE *tmp = fopen("temp.txt", "w");
+    		FILE *tmp = fopen(argv[1], "w");
     		if (tmp == false)
 		{
         		perror("Ошибка создания временного файла\n");
@@ -114,7 +114,7 @@ void delete_string_f(int argc, char *argv[])
     		}
 		
 		// буфер под одну строку
-   		char buffer[2048];
+   		char buffer[4096];
     		int deleted_count = 0;
 
 		// чтение файла построчно
@@ -132,7 +132,7 @@ void delete_string_f(int argc, char *argv[])
     		}
 
 		// замена старого файла на новый
-    		if (remove("input.txt") != 0 || rename("temp.txt", "input.txt") != 0)
+    		if (remove(argv[1]) != 0 || rename("temp.txt", argv[1]) != 0)
 		{
         		perror("Ошибка замены файла\n");
         		return;
@@ -153,7 +153,7 @@ void beginning_f(int argc, char *argv[])
 
 	{
 		// открытие и проверка на правильность открытия файла
-		FILE *f = fopen("input.txt", "rb");
+		FILE *f = fopen(argv[1], "rb");
 		if (f == false)
 		{
 			perror("Ошибка открытия файла\n");
@@ -176,7 +176,7 @@ void beginning_f(int argc, char *argv[])
     		fread(old, 1, size, f);
     		fclose(f);
 
-    		f = fopen("input.txt", "wb");
+    		f = fopen(argv[1], "wb");
     		fprintf(f, "%s", argv[3]);
     		fwrite(old, 1, size, f);
     		free(old);
@@ -201,16 +201,16 @@ void end_f(int argc, char *argv[])
 		}
 
 		// очередная проверка на правильность открытия файла
-		FILE *f = fopen("input.txt", "r");
+		FILE *f = fopen(argv[1], "r");
 		if (f == false)
 		{
 			perror("Ошибка открытия файла\n");
-			return;	
+			return;
 		}
 		fclose(f);
 
 		// добавление записи в конец файла
-		f = fopen("input.txt", "a");
+		f = fopen(argv[1], "a");
 		fprintf(f, "%s", argv[3]);
 		fclose(f);
 	}
