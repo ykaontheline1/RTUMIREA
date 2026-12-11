@@ -1,3 +1,7 @@
 *.o
+run
+sed
+p
+tut.txt
 sed_simplified
 .vscode/

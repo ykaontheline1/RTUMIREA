@@ -20,7 +20,7 @@ void replace_f(int argc, char *argv[])
 		}
 
 		// очередная проверка на правильность открытия файла и открытие файла
-		FILE *f = fopen("input.txt", "r");
+		FILE *f = fopen(argv[1], "r");
 		if (f == false)
 		{
 			perror("Ошибка открытия файла\n");
@@ -75,7 +75,7 @@ void replace_f(int argc, char *argv[])
 		fclose(tmp);
 
 		// замена старого файла на новый
-		if (remove("input.txt") != 0 || rename("temp.txt", "input.txt") != 0)
+		if ((remove(argv[1]) != 0) || (rename("temp.txt", argv[1]) != 0))
 		{
 			perror("Ошибка замены файла");
 		}
@@ -90,6 +90,13 @@ void delete_string_f(int argc, char *argv[])
 	// проверка флага -d
 	if (strcmp(argv[2], "-d") == 0)
 	{
+		// проверка на количество аргументов для этой функции с этим флагом
+		if (argc != 4)
+		{
+			printf("Неправильный ввод аргументов\n");
+			return;
+		}
+
 		// открытие и проверка на правильность открытия файла
 		FILE *f = fopen(argv[1], "r");
 		if (f == false)
@@ -98,18 +105,13 @@ void delete_string_f(int argc, char *argv[])
 			return;
 		}
 
-		// проверка на количество аргументов для этой функции с этим флагом
-		if (argc != 4)
-		{
-			printf("Неправильный ввод аргументов\n");
-			return;
-		}
 		// создание временного файла
-    		FILE *tmp = fopen(argv[1], "w");
+    		FILE *tmp = fopen("temp.txt", "w");
     		if (tmp == false)
 		{
         		perror("Ошибка создания временного файла\n");
-        		fclose(f);
+        		fclose(tmp);
+			fclose(f);
         		return;
     		}
 		
@@ -132,7 +134,7 @@ void delete_string_f(int argc, char *argv[])
     		}
 
 		// замена старого файла на новый
-    		if (remove(argv[1]) != 0 || rename("temp.txt", argv[1]) != 0)
+    		if ((remove(argv[1]) != 0) || (rename("temp.txt", argv[1]) != 0))
 		{
         		perror("Ошибка замены файла\n");
         		return;
@@ -145,20 +147,12 @@ void delete_string_f(int argc, char *argv[])
 
 //------------------------------------------------------------------------------------------------------------------
 
-// работа с флагом -p (добавление текста в начало)
+// работа с флагом -p (добавление текста в начало каждой строки)
 void beginning_f(int argc, char *argv[])
 {
 	// проверка флага -p
 	if (strcmp(argv[2], "-p") == 0)
-
 	{
-		// открытие и проверка на правильность открытия файла
-		FILE *f = fopen(argv[1], "rb");
-		if (f == false)
-		{
-			perror("Ошибка открытия файла\n");
-			return;
-		}
 
 		// проверка на количество аргументов для этой функции с этим флагом
 		if (argc != 4)
@@ -166,21 +160,47 @@ void beginning_f(int argc, char *argv[])
 			printf("Неправильный ввод аргументов\n");
 			return;
 		}
-	
-		// добавление текста в начало файла
-		fseek(f, 0, SEEK_END);
-		long size = ftell(f);
-    		fseek(f, 0, SEEK_SET);
 
-    		char *old = malloc(size);
-    		fread(old, 1, size, f);
-    		fclose(f);
+		// открытие и проверка на правильность открытия файла
+		FILE *f = fopen(argv[1], "rb");
+		if (f == false)
+		{
+			perror("Ошибка открытия файла\n");
+			return;
+		}
+		
+		// создание временного файла
+    		FILE *tmp = fopen("temp.txt", "w");
+    		if (tmp == false)
+		{
+        		perror("Ошибка создания временного файла\n");
+			fclose(f);
+        		fclose(tmp);
+        		return;
+    		}
 
-    		f = fopen(argv[1], "wb");
-    		fprintf(f, "%s", argv[3]);
-    		fwrite(old, 1, size, f);
-    		free(old);
-		fclose(f);
+		char buffer[4096];
+		
+		// чтение файла построчно
+        	while (fgets(buffer, sizeof(buffer), f) != false)
+        	{
+            		// запись указанного значения во временный файл
+            		fputs(argv[3], tmp);
+
+            		// запись прочитанной строки из исходногр файла
+            		fputs(buffer, tmp);
+        	}
+
+		// замена старого файла на новый
+    		if ((remove(argv[1]) != 0) || (rename("temp.txt", argv[1]) != 0))
+		{
+        		perror("Ошибка замены файла\n");
+        		return;
+    		}
+
+		fclose(tmp);
+		fclose(f);	
+
 	}
 }
 
@@ -207,11 +227,49 @@ void end_f(int argc, char *argv[])
 			perror("Ошибка открытия файла\n");
 			return;
 		}
-		fclose(f);
 
-		// добавление записи в конец файла
-		f = fopen(argv[1], "a");
-		fprintf(f, "%s", argv[3]);
-		fclose(f);
-	}
+		// создание временного файла
+    		FILE *tmp = fopen("temp.txt", "w");
+    		if (tmp == false)
+		{
+        		perror("Ошибка создания временного файла\n");
+			fclose(f);
+        		fclose(tmp);
+        		return;
+    		}
+
+		char buffer[4096];
+
+		// чтение исходного файла построчно
+        	while (fgets(buffer, sizeof(buffer), f) != false)
+        	{
+            		// длина прочитанной строки
+           		size_t len = strlen(buffer);
+
+            		// если строка обычная (не последняя)
+            		if (len > 0 && buffer[len - 1] == '\n')
+            		{
+ 				// замена \n на конец строки \0
+                		buffer[len - 1] = '\0';
+
+                		// запись: строка из файла + указанное значение + \n
+                		fprintf(tmp, "%s%s\n", buffer, argv[3]);
+           		}
+            		else
+            		{
+                		// это последняя строчка; запись: строка из файла + указанное значение
+                		fprintf(tmp, "%s%s", buffer, argv[3]);
+            		}
+		}
+
+		// замена старого файла на новый
+    		if ((remove(argv[1]) != 0) || (rename("temp.txt", argv[1]) != 0))
+		{
+        		perror("Ошибка замены файла\n");
+        		return;
+    		}
+
+		fclose(tmp);
+		fclose(f);	
+	}	
 }
