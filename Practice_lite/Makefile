@@ -1,7 +1,7 @@
 .PHONY: clean run
 
-SOURCES = $(wildcard *.c)
-TARGET = ${SOURCES:.c =.o}
+SOURCES=$(wildcard *.c)
+TARGET=${SOURCES:.c=.o}
 
 run: $(TARGET)
 	gcc -o run $(TARGET)
