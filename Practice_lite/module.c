@@ -24,6 +24,7 @@ void replace_f(int argc, char *argv[])
 		if (f == false)
 		{
 			perror("Ошибка открытия файла\n");
+			fclose(f);
 			return;	
 		}
 
@@ -31,6 +32,7 @@ void replace_f(int argc, char *argv[])
 		if (strlen(argv[3]) == 0)
 		{
 			perror("Искомое значение не может быть пустым\n");
+			fclose(f);
 			return;
 		}
 
@@ -39,6 +41,8 @@ void replace_f(int argc, char *argv[])
 		if (tmp == false)
 		{
 			perror("Ошибка создание временного файла\n");
+			fclose(f);
+			fclose(tmp);
 			return;
 		}
 		
@@ -77,6 +81,8 @@ void replace_f(int argc, char *argv[])
 		// замена старого файла на новый
 		if ((remove(argv[1]) != 0) || (rename("temp.txt", argv[1]) != 0))
 		{
+			fclose(f);
+			fclose(tmp);
 			perror("Ошибка замены файла");
 		}
 	}
@@ -102,6 +108,7 @@ void delete_string_f(int argc, char *argv[])
 		if (f == false)
 		{
 			perror("Ошибка открытия файла\n");
+			fclose(f);
 			return;
 		}
 
@@ -137,11 +144,14 @@ void delete_string_f(int argc, char *argv[])
     		if ((remove(argv[1]) != 0) || (rename("temp.txt", argv[1]) != 0))
 		{
         		perror("Ошибка замены файла\n");
+			fclose(tmp);
+			fclose(f);
         		return;
     		}
 
 		fclose(tmp);
 		fclose(f);	
+
 	}
 }
 
@@ -166,6 +176,7 @@ void beginning_f(int argc, char *argv[])
 		if (f == false)
 		{
 			perror("Ошибка открытия файла\n");
+			fclose(f);
 			return;
 		}
 		
@@ -195,6 +206,8 @@ void beginning_f(int argc, char *argv[])
     		if ((remove(argv[1]) != 0) || (rename("temp.txt", argv[1]) != 0))
 		{
         		perror("Ошибка замены файла\n");
+			fclose(tmp);
+			fclose(f);
         		return;
     		}
 
@@ -225,6 +238,7 @@ void end_f(int argc, char *argv[])
 		if (f == false)
 		{
 			perror("Ошибка открытия файла\n");
+			fclose(f);
 			return;
 		}
 
@@ -266,10 +280,13 @@ void end_f(int argc, char *argv[])
     		if ((remove(argv[1]) != 0) || (rename("temp.txt", argv[1]) != 0))
 		{
         		perror("Ошибка замены файла\n");
+			fclose(f);
+			fclose(tmp);
         		return;
     		}
 
 		fclose(tmp);
-		fclose(f);	
+		fclose(f);
+
 	}	
 }
